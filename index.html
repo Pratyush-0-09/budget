@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notebook Money Planner</title>
+
+  <!-- Handwritten font -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+   <link rel="script" href="script.js" />
+</head>
+<body>
+  <div class="app" id="approot">
+    <header class="header">
+      <div class="month-left">
+        <button id="prevMonth" title="Previous month">◀</button>
+        <div id="monthLabel" class="month-label"></div>
+        <button id="nextMonth" title="Next month">▶</button>
+      </div>
+
+      <div class="header-right">
+        <div class="header-actions">
+          <button id="resetMonthBtn" class="btn small">Reset Month</button>
+          <button id="customToggle" class="btn small alt">Custom</button>
+        </div>
+        <div class="small-note">Data is local to this browser • Add to Home Screen on mobile</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Overview -->
+      <section class="card overview">
+        <h2>Overview</h2>
+        <div class="overview-grid">
+          <div class="tile">
+            <div class="tile-title">Total Income</div>
+            <div id="totalIncome" class="tile-value">₹0.00</div>
+          </div>
+
+          <div class="tile">
+            <div class="tile-title">Total Spent</div>
+            <div id="totalSpent" class="tile-value">₹0.00</div>
+          </div>
+          <div class="tile">
+            <div class="tile-title">Total Saved</div>
+            <div id="totalSaved" class="tile-value">₹0.00</div>
+          </div>
+
+          <div class="tile">
+            <div class="tile-title">Total Invested</div>
+            <div id="totalInvested" class="tile-value">₹0.00</div>
+          </div>
+          <div class="tile">
+            <div class="tile-title">Savings Target</div>
+            <input id="savingsGoal" class="input-small" placeholder="Enter target" type="number" />
+          </div>
+          <div class="tile">
+            <div class="tile-title">Investments</div>
+            <input id="investments" class="input-small" placeholder="Enter investment goals" type="number" />
+          </div>
+
+          
+
+          <div class="tile full">
+            <div class="tile-title">Remaining Balance</div>
+            <div id="remainingBalance" class="tile-value large">₹0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Savings progress (separate section) -->
+      <section class="card savings-card">
+        <h2>Savings Progress</h2>
+        <div class="savings-body">
+          <div class="progress-wrap">
+            <div class="progress-bar-bg">
+              <div id="savingsProgressBar" class="progress-bar-fill"></div>
+            </div>
+            <div id="savingsProgressText" class="small-note"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts + Custom -->
+      <section class="card charts-custom">
+        <div class="charts-left">
+          <h2>Charts</h2>
+          <div class="charts-row">
+            <div class="chart-box pie-holder">
+              <canvas id="pieChart"></canvas>
+              <div class="chart-legend small-note">Green=Remaining • Red=Spent • Blue=Saved • Yellow=Invest</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="barChart"></canvas>
+              <div class="chart-legend small-note">Weekly spending (expenses)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-right">
+          <h2>Custom</h2>
+          
+          <div class="custom-block">
+          <label class="small-note">Background theme</label>
+          <input id="bgColorPicker" type="color" value="#f2e9df" />
+
+          <label class="small-note" style="margin-top:10px">Accent color</label>
+          <input id="accentColor" type="color" value="#6b4f35" />
+          
+          <label class="small-note" style="margin-top:10px">Card / Box color</label>
+          <input id="cardColor" type="color" value="#fjgfuh" />
+          
+          <div style="margin-top:10px">
+            <button id="applyTheme" class="btn small">Apply Theme</button>
+            <button id="resetTheme" class="btn small alt">Reset Theme</button>
+          </div>
+          <div class="small-note" style="margin-top:8px">Your theme choice is saved locally and applied immediately.</div>
+        </div>
+      </section>
+
+      <!-- Tracker + Goals & Affirmation -->
+      <section class="card tracker">
+        <div class="tracker-left">
+          <h2>Daily Tracker</h2>
+          <form id="txnForm" class="txn-form">
+            <input id="txnDate" type="date" required />
+            <input id="txnDesc" type="text" placeholder="Description" required />
+            <input id="txnAmount" type="number" placeholder="Amount" step="0.01" required />
+            <select id="txnType" required>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="saving">Saving</option>
+              <option value="investment">Investment</option>
+              <option value="saving-withdrawal">Savings Withdrawal</option>
+            </select>
+            <button type="submit" class="btn">Add</button>
+          </form>
+
+          <div class="txns-list" id="txnsList"></div>
+        </div>
+
+        <div class="tracker-right">
+          <h2 class="goals-title">Monthly Goals</h2>
+          <div class="goal-form">
+            <input id="newGoal" type="text" placeholder="Add a goal..." />
+            <button id="addGoalBtn" class="btn small">Add</button>
+          </div>
+          <div id="goalsList" class="goals-list"></div>
+          <h2 class="affirm-title">Affirmation</h2>
+          <textarea id="affirmation" placeholder="Write a short affirmation or notes..."></textarea>
+          <div class="tools">
+            <label class="btn small file-label">Import JSON
+              <input id="importFile" type="file" accept="application/json" hidden>
+            </label>
+            <button id="clearAllBtn" class="btn small danger">Clear All</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <div>Notebook Planner • localStorage • Mobile-friendly</div>
+      <div class="small-note">Tip: Add to Home Screen for app-like use</div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

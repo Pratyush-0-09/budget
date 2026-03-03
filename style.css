@@ -1,0 +1,171 @@
+:root{
+  --paper:#f7f0e6;
+  --note:#fff8ef;
+  --accent:#6b4f35;
+  --muted:#7d6a59;
+  --small-text:#7d6a59; /* ✅ NEW */
+  --green:#2f9d72;
+  --red:#d9534f;
+  --blue:#3b82f6;
+  --yellow:#fbbf24;
+  --card-shadow: 0 6px 18px rgba(49,33,22,0.08);
+  --glass: rgba(255,255,255,0.85);
+}
+
+*{box-sizing:border-box}
+html,body,#root{height:100%}
+body{
+  margin:0;
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg,#f2e9df 0%, #efe6db 100%);
+  color:var(--accent);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:12px;
+}
+
+.app{max-width:1100px;margin:0 auto;}
+
+/* Header */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.month-left{display:flex;align-items:center;gap:10px}
+.month-label{
+  font-family: "Caveat", "Patrick Hand", sans-serif;
+  font-size:28px;
+  background:linear-gradient(90deg,#fff,#fff0);
+  padding:6px 10px;
+  border-radius:10px;
+  color:var(--accent);
+}
+.header button{background:transparent;border:0;font-size:18px;padding:8px;border-radius:8px;cursor:pointer}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.small-note{font-size:12px;color:var(--muted)}
+
+/* Cards */
+.card{
+  background:var(--note);
+  border-radius:14px;
+  box-shadow:var(--card-shadow);
+  padding:16px;
+  margin-bottom:12px;
+  border:1px solid rgba(107,79,53,0.06);
+}
+
+/* Overview grid */
+.overview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:linear-gradient(0deg,rgba(255,255,255,0.9),rgba(255,255,255,0.75));padding:12px;border-radius:10px}
+.tile.full{grid-column:1/-1}
+.tile-title{font-size:13px;color:var(--muted);margin-bottom:6px}
+.tile-value{font-size:18px;font-weight:600;color:var(--accent)}
+.tile-value.large{font-size:24px}
+
+/* Savings */
+.savings-body{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.progress-wrap{flex:1;min-width:220px}
+.savings-controls{min-width:180px;text-align:right}
+.progress-bar-bg{height:20px;background:#efe8df;border-radius:999px;overflow:hidden;border:1px solid rgba(0,0,0,0.04);margin-bottom:6px}
+.progress-bar-fill{
+  height:100%;
+  width:0%;
+  background: #d9534f; /* default red */
+  transition: width 600ms ease, background-color 400ms ease;
+}
+
+/* Charts and custom */
+.charts-custom{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.charts-left{flex:1;min-width:260px}
+.custom-right{width:320px;min-width:220px}
+.charts-row{display:flex;gap:12px;flex-wrap:wrap}
+.chart-box{flex:1;min-width:260px;padding:8px;border-radius:10px;background:linear-gradient(0deg,#fff,#fff0);height:260px}
+.chart-box canvas{width:100%!important;height:100%!important}
+.pie-holder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.custom-block{display:flex;flex-direction:column;gap:8px;padding:8px}
+
+/* Tracker layout */
+.tracker{display:flex;flex-wrap:wrap;gap:12px}
+.tracker-left{flex:1;min-width:300px}
+.tracker-right{width:340px;min-width:260px}
+.txn-form{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.txn-form input, .txn-form select{padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)}
+.txn-form button{grid-column:4/5}
+.txns-list{max-height:360px;overflow:auto}
+.txn-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fff;margin-bottom:8px;border:1px solid rgba(0,0,0,0.03)}
+.txn-meta{font-size:12px;color:var(--muted)}
+
+/* Goals and affirmation */
+.goals-title{font-size:18px;margin-bottom:6px}
+.affirm-title{font-size:14px;margin-top:12px}
+.goal-form{display:flex;gap:8px;margin-bottom:8px}
+.goals-list{max-height:200px;overflow:auto}
+.goal-item{display:flex;align-items:center;gap:8px;padding:8px;background:#fff;border-radius:8px;margin-bottom:8px}
+.goal-item input[type=checkbox]{width:18px;height:18px}
+.goal-item input[type=checkbox]:checked +span{text-decoration: line-through;}
+textarea{width:100%;height:70px;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);resize:none;font-size:14px}
+
+/* controls and tools */
+.input-small{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);font-size:14px}
+.btn{background:var(--green);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+.btn.small{background:#6e0c0c79; padding:6px 8px;font-size:13px}
+.btn.alt{background:#6b6b6b}
+.btn.danger{background:var(--red)}
+.file-label{display:inline-block;cursor:pointer}
+
+/* Footer */
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13px;padding:8px}
+
+/* responsive */
+@media (max-width:980px){
+  .overview-grid{grid-template-columns:1fr}
+  .charts-custom{flex-direction:column}
+  .tracker{flex-direction:column}
+  .tracker-right{width:100%}
+  .txn-form{grid-template-columns:1fr}
+  .chart-box{height:220px}
+}
+@media (max-width:480px){
+  body{padding:12px}
+  .month-label{font-size:22px}
+  .tile-value.large{font-size:20px}
+  .chart-box{height:180px}
+  textarea{height:60px}
+}
+
+/* ================================================= */
+/* ✅ ADDED: Mobile layout fixes (NO other changes)  */
+/* ================================================= */
+
+@media (max-width:768px){
+  .custom-right,
+  .tracker-right{
+    width:100%;
+    min-width:100%;
+  }
+
+  .chart-box{
+    height:auto;
+    min-height:220px;
+  }
+
+  .chart-box canvas{
+    height:auto !important;
+    max-height:240px;
+  }
+}
+
+@media (max-width:480px){
+  .txn-form button{
+    grid-column:auto;
+    width:100%;
+  }
+}
+
+/* Prevent horizontal scrolling on small screens */
+body{
+  overflow-x:hidden;
+}
