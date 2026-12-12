@@ -311,42 +311,122 @@ clearAllBtn.addEventListener('click', () => {
   // Re-render current month cleanly
   updateMonthLabel();
 });
-// ---- Temporary export button ----
+
+// ---- Temporary export button (compact, by month) ----
 (function () {
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  function monthKeys() {
+    var out = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^\d{4}-\d{1,2}$/.test(k)) out.push(k);
+    }
+    out.sort(function (a, b) {
+      var A = a.split('-'), B = b.split('-');
+      return (A[0] - B[0]) || (A[1] - B[1]);
+    });
+    return out;
+  }
+
+  function parse(v) {
+    var x = v;
+    for (var i = 0; i < 3 && typeof x === 'string'; i++) {
+      try { x = JSON.parse(x); } catch (e) { break; }
+    }
+    return x;
+  }
+
+  function oneLine(s) {
+    return String(s == null ? '' : s).replace(/[\r\n]+/g, ' ');
+  }
+
+  function label(k) {
+    var p = k.split('-');
+    return MONTHS[p[1] - 1] + ' ' + p[0];
+  }
+
+  function build(keys) {
+    var lines = ['NBP1'];
+    keys.forEach(function (k) {
+      var obj = parse(localStorage.getItem(k));
+      if (!obj || typeof obj !== 'object') return;
+      var list = obj.txns || obj.transactions || obj.entries || [];
+      list.forEach(function (e) {
+        var desc = e.desc != null ? e.desc : (e.name || e.note);
+        lines.push([oneLine(e.date), oneLine(e.type), Number(e.amount) || 0, oneLine(desc)].join('|'));
+      });
+      Object.keys(obj).forEach(function (f) {
+        if (f === 'txns' || f === 'transactions' || f === 'entries') return;
+        lines.push('#|' + k + '|' + f + '|' + JSON.stringify(obj[f]));
+      });
+    });
+    Object.keys(localStorage).forEach(function (k) {
+      if (/affirm/i.test(k)) lines.push('#|*|' + k + '|' + JSON.stringify(parse(localStorage.getItem(k))));
+    });
+    return lines.join('\n');
+  }
+
   function init() {
-    var open = document.createElement('button');
-    open.textContent = 'Export data';
-    open.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;padding:12px 16px;font-size:16px;border-radius:10px;border:0;background:#222;color:#fff';
+    var keys = monthKeys();
+    var chipButtons = [];
+    var currentName = 'All months';
 
-    var box = document.createElement('div');
-    box.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.65);padding:5%;box-sizing:border-box';
-
-    var ta = document.createElement('textarea');
-    ta.style.cssText = 'width:100%;height:65%;font-size:14px;box-sizing:border-box';
-
-    var copy = document.createElement('button');
-    copy.textContent = 'Copy';
-    copy.style.cssText = 'margin:10px 10px 0 0;padding:12px 20px;font-size:16px';
-
-    var close = document.createElement('button');
-    close.textContent = 'Close';
-    close.style.cssText = 'margin-top:10px;padding:12px 20px;font-size:16px';
-
-    function selectAll() {
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
+    function btn(text, css) {
+      var b = document.createElement('button');
+      b.textContent = text;
+      b.style.cssText = 'padding:10px 14px;font-size:15px;margin:0 8px 8px 0;border-radius:8px;border:0;background:#eee;color:#222;' + (css || '');
+      return b;
     }
 
-    open.onclick = function () {
-      ta.value = JSON.stringify(localStorage);
+    var open = btn('Export data', 'position:fixed;bottom:16px;right:16px;z-index:99999;margin:0;padding:12px 16px;font-size:16px;border-radius:10px;background:#222;color:#fff');
+
+    var box = document.createElement('div');
+    box.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.8);padding:4%;box-sizing:border-box;overflow:auto';
+
+    var info = document.createElement('div');
+    info.style.cssText = 'color:#fff;font-size:14px;margin-bottom:10px';
+
+    var chips = document.createElement('div');
+
+    var ta = document.createElement('textarea');
+    ta.style.cssText = 'width:100%;height:35%;font-size:13px;box-sizing:border-box;margin:4px 0 10px 0';
+
+    var copy = btn('Copy');
+    var download = btn('Download file');
+    var close = btn('Close');
+
+    function show(ks, name) {
+      currentName = name;
+      ta.value = build(ks);
+      var n = ta.value.split('\n').length - 1;
+      info.textContent = name + ' · ' + n + ' lines · ' + ta.value.length + ' characters';
       copy.textContent = 'Copy';
+      chipButtons.forEach(function (c) {
+        c.el.style.background = c.name === name ? '#ffd54a' : '#eee';
+      });
+      ta.scrollTop = 0;
+    }
+
+    function addChip(name, ks) {
+      var b = btn(name);
+      b.onclick = function () { show(ks, name); };
+      chips.appendChild(b);
+      chipButtons.push({ el: b, name: name });
+    }
+
+    addChip('All months', keys);
+    keys.forEach(function (k) { addChip(label(k), [k]); });
+
+    open.onclick = function () {
       box.style.display = 'block';
-      selectAll();
+      show(keys, 'All months');
     };
 
     copy.onclick = function () {
-      selectAll();
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
       var done = function () { copy.textContent = 'Copied!'; };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(ta.value).then(done, function () {
@@ -357,10 +437,23 @@ clearAllBtn.addEventListener('click', () => {
       }
     };
 
+    download.onclick = function () {
+      var blob = new Blob([ta.value], { type: 'text/plain' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'planner-' + currentName.replace(/\s+/g, '-').toLowerCase() + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+
     close.onclick = function () { box.style.display = 'none'; };
 
+    box.appendChild(info);
+    box.appendChild(chips);
     box.appendChild(ta);
     box.appendChild(copy);
+    box.appendChild(download);
     box.appendChild(close);
     document.body.appendChild(open);
     document.body.appendChild(box);
