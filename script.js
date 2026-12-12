@@ -311,55 +311,64 @@ clearAllBtn.addEventListener('click', () => {
   // Re-render current month cleanly
   updateMonthLabel();
 });
+// ---- Temporary export button ----
 (function () {
-  var open = document.createElement('button');
-  open.textContent = 'Export data';
-  open.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;padding:12px 16px;font-size:16px;border-radius:10px;border:0;background:#222;color:#fff';
+  function init() {
+    var open = document.createElement('button');
+    open.textContent = 'Export data';
+    open.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;padding:12px 16px;font-size:16px;border-radius:10px;border:0;background:#222;color:#fff';
 
-  var box = document.createElement('div');
-  box.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.65);padding:5%;box-sizing:border-box';
+    var box = document.createElement('div');
+    box.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.65);padding:5%;box-sizing:border-box';
 
-  var ta = document.createElement('textarea');
-  ta.style.cssText = 'width:100%;height:65%;font-size:14px;box-sizing:border-box';
+    var ta = document.createElement('textarea');
+    ta.style.cssText = 'width:100%;height:65%;font-size:14px;box-sizing:border-box';
 
-  var copy = document.createElement('button');
-  copy.textContent = 'Copy';
-  copy.style.cssText = 'margin:10px 10px 0 0;padding:12px 20px;font-size:16px';
+    var copy = document.createElement('button');
+    copy.textContent = 'Copy';
+    copy.style.cssText = 'margin:10px 10px 0 0;padding:12px 20px;font-size:16px';
 
-  var close = document.createElement('button');
-  close.textContent = 'Close';
-  close.style.cssText = 'margin-top:10px;padding:12px 20px;font-size:16px';
+    var close = document.createElement('button');
+    close.textContent = 'Close';
+    close.style.cssText = 'margin-top:10px;padding:12px 20px;font-size:16px';
 
-  function selectAll() {
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, ta.value.length);
+    function selectAll() {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+    }
+
+    open.onclick = function () {
+      ta.value = JSON.stringify(localStorage);
+      copy.textContent = 'Copy';
+      box.style.display = 'block';
+      selectAll();
+    };
+
+    copy.onclick = function () {
+      selectAll();
+      var done = function () { copy.textContent = 'Copied!'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(done, function () {
+          try { document.execCommand('copy'); done(); } catch (e) {}
+        });
+      } else {
+        try { document.execCommand('copy'); done(); } catch (e) {}
+      }
+    };
+
+    close.onclick = function () { box.style.display = 'none'; };
+
+    box.appendChild(ta);
+    box.appendChild(copy);
+    box.appendChild(close);
+    document.body.appendChild(open);
+    document.body.appendChild(box);
   }
 
-  open.onclick = function () {
-    ta.value = JSON.stringify(localStorage);
-    copy.textContent = 'Copy';
-    box.style.display = 'block';
-    selectAll();
-  };
-
-  copy.onclick = function () {
-    selectAll();
-    var done = function () { copy.textContent = 'Copied!'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(ta.value).then(done, function () {
-        try { document.execCommand('copy'); done(); } catch (e) {}
-      });
-    } else {
-      try { document.execCommand('copy'); done(); } catch (e) {}
-    }
-  };
-
-  close.onclick = function () { box.style.display = 'none'; };
-
-  box.appendChild(ta);
-  box.appendChild(copy);
-  box.appendChild(close);
-  document.body.appendChild(open);
-  document.body.appendChild(box);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
